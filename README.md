@@ -2,8 +2,12 @@
 
 The shared backend for the SourceWise Android app and the Chrome extension. It implements the
 contract in the Android `TECH_SPEC.md` §4 exactly (`/v1/health`, `/v1/analyze`, `/v1/chat`) plus
-the planned endpoints, using Claude (with Anthropic-hosted web search) for reasoning and real
-evidence retrieval.
+the planned endpoints, using Claude (with Anthropic-hosted web search) or Google Gemini (with Grounding with Google
+Search) for reasoning and real evidence retrieval.
+
+**AI provider:** `SOURCEWISE_LLM_PROVIDER=gemini` + `GEMINI_API_KEY` (free key from aistudio.google.com;
+`gemini-2.5-flash` includes free Google Search grounding, up to 500 grounded requests/day), or
+`anthropic` + `ANTHROPIC_API_KEY`. The source and confirmed-indicator guarantees are identical for both.
 
 ## What it does
 
@@ -52,7 +56,7 @@ python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env            # put ANTHROPIC_API_KEY in it
 uvicorn app.main:app --reload   # http://127.0.0.1:8000/docs
-pytest                          # 43 tests, no network or key needed
+pytest                          # 48 tests, no network or key needed
 ```
 
 Without a key, set `SOURCEWISE_LLM_PROVIDER=fake` to get placeholder answers (labelled `is_demo: true`).
@@ -116,11 +120,12 @@ Every 4xx/5xx is `{"code": "...", "message": "..."}`: `invalid_request`, `empty_
 ```
 app/main.py        routes, auth, rate limit, budget, error envelope
 app/analyzer.py    shared business logic and result guarantees
+app/gemini.py      Gemini provider: Google Search grounding, JSON result, resolved source links
 app/llm.py         Claude tool loop (web search + strict result tool), usage/cost, fake provider
 app/prompts.py     system prompts, per-mode instructions and search budgets, result schema
 app/urlcheck.py    link heuristics, redirects, RDAP, Safe Browsing, URLhaus
 app/privacy.py     masking of card numbers, codes, passwords
 app/store.py       conversation context (memory) and usage (SQLite)
 scripts/           e2e server for client tests, live smoke test
-tests/             43 tests
+tests/             48 tests
 ```

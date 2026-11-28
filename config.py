@@ -12,7 +12,11 @@ class Settings(BaseSettings):
 
     # --- AI provider -------------------------------------------------------
     anthropic_api_key: str | None = None
-    # "anthropic" (real) or "fake" (deterministic, labelled is_demo=true; for local/e2e testing only)
+    gemini_api_key: str | None = None
+    gemini_model: str = Field(default="gemini-2.5-flash", alias="SOURCEWISE_GEMINI_MODEL")
+    # Free-tier keys are not billed, so usage is recorded at $0. Set false on a paid Gemini key.
+    gemini_free_tier: bool = Field(default=True, alias="SOURCEWISE_GEMINI_FREE_TIER")
+    # "anthropic", "gemini", or "fake" (deterministic, labelled is_demo=true; for local/e2e testing only)
     llm_provider: str = Field(default="anthropic", alias="SOURCEWISE_LLM_PROVIDER")
     model: str = Field(default="claude-opus-5-5", alias="SOURCEWISE_MODEL")
     # Server-side refusal fallback ("default" routes by refusal category). Empty disables.

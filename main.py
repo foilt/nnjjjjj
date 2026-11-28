@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import __version__
 from .analyzer import Analyzer, RequestProblem
 from .config import Settings, get_settings
+from .gemini import GeminiProvider
 from .llm import AIRateLimited, AIRefused, AITimeout, AIUnavailable, AnthropicProvider, FakeProvider, LLMRun
 from .schemas import (AnalysisMode, AnalysisResult, AnalyzeRequest, ChatRequest, ChatResponse, HealthResponse,
                       UrlCheckRequest, UrlCheckResponse)
@@ -48,6 +49,11 @@ def create_app(settings: Settings | None = None, provider=None) -> FastAPI:
     if provider is None:
         if s.llm_provider == "fake":
             provider = FakeProvider()
+        elif s.llm_provider == "gemini":
+            try:
+                provider = GeminiProvider(s)
+            except AIUnavailable:
+                provider = None
         else:
             try:
                 provider = AnthropicProvider(s)

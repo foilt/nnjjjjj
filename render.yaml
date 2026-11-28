@@ -1,4 +1,4 @@
-# Render Blueprint: New > Blueprint, pick this repo. Render asks for the secret values.
+# Render Blueprint: New > Blueprint, pick this repo. Render asks for GEMINI_API_KEY.
 # Free plan: no persistent disk (usage history resets on each restart/deploy) and the service
 # sleeps after ~15 min idle; the first request after a sleep can take up to a minute.
 services:
@@ -8,17 +8,17 @@ services:
     plan: free
     healthCheckPath: /v1/health
     envVars:
-      - key: ANTHROPIC_API_KEY
+      - key: SOURCEWISE_LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
         sync: false
+      - key: SOURCEWISE_GEMINI_MODEL
+        value: gemini-2.5-flash
       - key: SOURCEWISE_API_TOKENS
         generateValue: true
       - key: SOURCEWISE_ADMIN_TOKEN
         generateValue: true
-      - key: GOOGLE_SAFE_BROWSING_API_KEY
-        sync: false
-      - key: URLHAUS_AUTH_KEY
-        sync: false
-      - key: SOURCEWISE_DAILY_BUDGET_USD
-        value: "10"
+      - key: SOURCEWISE_RATE_LIMIT_PER_MINUTE
+        value: "8"
       - key: SOURCEWISE_DB_PATH
         value: /tmp/usage.db
